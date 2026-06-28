@@ -1,0 +1,32 @@
+package com.educacao.ods4.dto.response;
+
+import com.educacao.ods4.entity.Enrollment;
+import com.educacao.ods4.enums.EnrollmentStatus;
+
+import java.time.LocalDateTime;
+
+public record EnrollmentResponse(
+        Long id,
+        Long studentId,
+        String studentName,
+        Long courseId,
+        String courseTitle,
+        EnrollmentStatus status,
+        Integer progress,
+        LocalDateTime enrolledAt,
+        LocalDateTime completedAt
+) {
+    public static EnrollmentResponse from(Enrollment enrollment) {
+        return new EnrollmentResponse(
+                enrollment.getId(),
+                enrollment.getStudent().getId(),
+                enrollment.getStudent().getName(),
+                enrollment.getCourse().getId(),
+                enrollment.getCourse().getTitle(),
+                enrollment.getStatus(),
+                enrollment.getProgress(),
+                enrollment.getEnrolledAt(),
+                enrollment.getCompletedAt()
+        );
+    }
+}
