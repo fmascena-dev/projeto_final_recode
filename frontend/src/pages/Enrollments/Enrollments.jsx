@@ -1,0 +1,169 @@
+import { useState, useEffect } from 'react';
+import { useEnrollments } from '../../hooks/useEnrollments';
+import Button from '../../components/Button/Button';
+import Modal from '../../components/Modal/Modal';
+import Table from '../../components/Table/Table';
+import * as usersApi from '../../api/usersApi';
+import * as coursesApi from '../../api/coursesApi';
+
+const STATUSES      = ['PENDING','ACTIVE','COMPLETED','CANCELLED'];
+const STATUS_LABEL  = { PENDING: 'Pendente', ACTIVE: 'Ativo', COMPLETED: 'Concluído', CANCELLED: 'Cancelado' };
+const STATUS_BADGE  = { PENDING: 'warning', ACTIVE: 'info', COMPLETED: 'success', CANCELLED: 'muted' };
+
+const EMPTY_CREATE  = { studentId: '', courseId: '' };
+const EMPTY_EDIT    = { progress: 0, status: 'ACTIVE' };
+
+export default function Enrollments() {
+  const { enrollments, loading, error, createEnrollment, updateEnrollment, updateStatus, deleteEnrollment } = useEnrollments();
+  const [createOpen, setCreateOpen]   = useState(false);
+  const [editOpen, setEditOpen]       = useState(false);
+  const [editing, setEditing]         = useState(null);
+  const [createForm, setCreateForm]   = useState(EMPTY_CREATE);
+  const [editForm, setEditForm]       = useState(EMPTY_EDIT);
+  const [formError, setFormError]     = useState('');
+  const [students, setStudents]       = useState([]);
+  const [courses, setCourses]         = useState([]);
+
+  useEffect(() => {
+    usersApi.getAll().then(u => setStudents(u.filter(x => x.role === 'STUDENT'))).catch(() => {});
+    coursesApi.getAll().then(setCourses).catch(() => {});
+  }, []);
+
+  const openCreate = () => { setCreateForm(EMPTY_CREATE); setFormError(''); setCreateOpen(true); };
+  const openEdit   = (e) => {
+    setEditing(e);
+    setEditForm({ progress: e.progress, status: e.status });
+    setFormError('');
+    setEditOpen(true);
+  };
+  const closeCreate = () => { setCreateOpen(false); setFormError(''); };
+  const closeEdit   = () => { setEditOpen(false); setEditing(null); setFormError(''); };
+
+  const onCreateChange = (e) => setCreateForm(p => ({ ...p, [e.target.name]: e.target.value }));
+  const onEditChange   = (e) => setEditForm(p => ({ ...p, [e.target.name]: e.target.value }));
+
+  const onCreateSubmit = async (e) => {
+    e.preventDefault();
+    setFormError('');
+    try {
+      await createEnrollment({ studentId: Number(createForm.studentId), courseId: Number(createForm.courseId) });
+      closeCreate();
+    } catch (err) {
+      setFormError(err.response?.data?.message || 'Erro ao criar matrícula.');
+    }
+  };
+
+  const onEditSubmit = async (e) => {
+    e.preventDefault();
+    setFormError('');
+    try {
+      await updateStatus(editing.id, editForm.status);
+      if (Number(editForm.progress) !== editing.progress) {
+        await updateEnrollment(editing.id, { studentId: editing.studentId, courseId: editing.courseId, progress: Number(editForm.progress) });
+      }
+      closeEdit();
+    } catch (err) {
+      setFormError(err.response?.data?.message || 'Erro ao atualizar matrícula.');
+    }
+  };
+
+  const onDelete = async (id) => {
+    if (!confirm('Deseja excluir esta matrícula?')) return;
+    try { await deleteEnrollment(id); }
+    catch (err) { alert(err.response?.data?.message || 'Erro ao excluir.'); }
+  };
+
+  const columns = ['Aluno', 'Curso', 'Status', 'Progresso', 'Matriculado em', 'Ações'];
+  const rows = enrollments.map(e => [
+    e.studentName,
+    e.courseTitle,
+    <span className={`badge badge--${STATUS_BADGE[e.status] || 'muted'}`}>{STATUS_LABEL[e.status] || e.status}</span>,
+    <div className="progress-bar">
+      <div className="progress-bar__track">
+        <div className="progress-bar__fill" style={{ width: `${e.progress}%` }} />
+      </div>
+      <span className="progress-bar__label">{e.progress}%</span>
+    </div>,
+    new Date(e.enrolledAt).toLocaleDateString('pt-BR'),
+    <div className="actions">
+      <Button size="sm" onClick={() => openEdit(e)}>Editar</Button>
+      <Button size="sm" variant="danger" onClick={() => onDelete(e.id)}>Excluir</Button>
+    </div>,
+  ]);
+
+  return (
+    <div className="page">
+      <div className="page__header">
+        <div>
+          <h1 className="page__title">Matrículas</h1>
+          <p className="page__subtitle">Controle de matrículas e acompanhamento do progresso dos alunos</p>
+        </div>
+        <Button onClick={openCreate}>+ Nova Matrícula</Button>
+      </div>
+
+      {error && <div className="alert alert--danger">{error}</div>}
+      {loading ? <div className="loading">Carregando...</div>
+               : <Table columns={columns} rows={rows} emptyMessage="Nenhuma matrícula registrada." />}
+
+      {/* Modal criar */}
+      <Modal isOpen={createOpen} onClose={closeCreate} title="Nova Matrícula">
+        <form className="form" onSubmit={onCreateSubmit}>
+          {formError && <div className="alert alert--danger">{formError}</div>}
+
+          <div className="form__group">
+            <label className="form__label">Aluno *</label>
+            <select className="form__input" name="studentId" value={createForm.studentId} onChange={onCreateChange} required>
+              <option value="">— Selecione o aluno —</option>
+              {students.map(s => <option key={s.id} value={s.id}>{s.name} ({s.email})</option>)}
+            </select>
+          </div>
+
+          <div className="form__group">
+            <label className="form__label">Curso *</label>
+            <select className="form__input" name="courseId" value={createForm.courseId} onChange={onCreateChange} required>
+              <option value="">— Selecione o curso —</option>
+              {courses.filter(c => c.active).map(c => <option key={c.id} value={c.id}>{c.title}</option>)}
+            </select>
+          </div>
+
+          <div className="form__actions">
+            <Button type="button" variant="secondary" onClick={closeCreate}>Cancelar</Button>
+            <Button type="submit">Matricular</Button>
+          </div>
+        </form>
+      </Modal>
+
+      {/* Modal editar */}
+      <Modal isOpen={editOpen} onClose={closeEdit} title="Editar Matrícula">
+        <form className="form" onSubmit={onEditSubmit}>
+          {formError && <div className="alert alert--danger">{formError}</div>}
+
+          <div className="form__group">
+            <label className="form__label">Status</label>
+            <select className="form__input" name="status" value={editForm.status} onChange={onEditChange}>
+              {STATUSES.map(s => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
+            </select>
+          </div>
+
+          <div className="form__group">
+            <label className="form__label">Progresso: {editForm.progress}%</label>
+            <input
+              className="form__input"
+              type="range"
+              name="progress"
+              min={0}
+              max={100}
+              value={editForm.progress}
+              onChange={onEditChange}
+            />
+          </div>
+
+          <div className="form__actions">
+            <Button type="button" variant="secondary" onClick={closeEdit}>Cancelar</Button>
+            <Button type="submit">Salvar</Button>
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}
