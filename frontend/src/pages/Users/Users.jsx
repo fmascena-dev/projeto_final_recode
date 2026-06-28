@@ -51,11 +51,11 @@ export default function Users() {
     ROLE_LABEL[u.role] || u.role,
     <span className={`badge badge--${u.active ? 'success' : 'muted'}`}>{u.active ? 'Ativo' : 'Inativo'}</span>,
     <div className="actions">
-      <Button size="sm" onClick={() => openEdit(u)}>Editar</Button>
-      <Button size="sm" variant={u.active ? 'warning' : 'success'} onClick={() => onToggle(u.id)}>
+      <Button size="sm" onClick={() => openEdit(u)} aria-label={`Editar usuário ${u.name}`}>Editar</Button>
+      <Button size="sm" variant={u.active ? 'warning' : 'success'} onClick={() => onToggle(u.id)} aria-label={`${u.active ? 'Desativar' : 'Ativar'} usuário ${u.name}`}>
         {u.active ? 'Desativar' : 'Ativar'}
       </Button>
-      <Button size="sm" variant="danger" onClick={() => onDelete(u.id)}>Excluir</Button>
+      <Button size="sm" variant="danger" onClick={() => onDelete(u.id)} aria-label={`Excluir usuário ${u.name}`}>Excluir</Button>
     </div>,
   ]);
 
@@ -69,34 +69,35 @@ export default function Users() {
         <Button onClick={openCreate}>+ Novo Usuário</Button>
       </div>
 
-      {error && <div className="alert alert--danger">{error}</div>}
-      {loading ? <div className="loading">Carregando...</div>
-               : <Table columns={columns} rows={rows} emptyMessage="Nenhum usuário cadastrado." />}
+      {error && <div className="alert alert--danger" role="alert">{error}</div>}
+      {loading
+        ? <div className="loading" aria-live="polite" aria-busy="true">Carregando...</div>
+        : <Table columns={columns} rows={rows} emptyMessage="Nenhum usuário cadastrado." ariaLabel="Lista de usuários" />}
 
       <Modal isOpen={modalOpen} onClose={close} title={editing ? 'Editar Usuário' : 'Novo Usuário'}>
-        <form className="form" onSubmit={onSubmit}>
-          {formError && <div className="alert alert--danger">{formError}</div>}
+        <form className="form" onSubmit={onSubmit} noValidate>
+          {formError && <div className="alert alert--danger" role="alert">{formError}</div>}
 
           <div className="form__group">
-            <label className="form__label">Nome *</label>
-            <input className="form__input" name="name" value={form.name} onChange={onChange} required minLength={2} maxLength={100} />
+            <label className="form__label" htmlFor="user-name">Nome *</label>
+            <input id="user-name" className="form__input" name="name" value={form.name} onChange={onChange} required minLength={2} maxLength={100} aria-required="true" />
           </div>
 
           <div className="form__group">
-            <label className="form__label">E-mail *</label>
-            <input className="form__input" type="email" name="email" value={form.email} onChange={onChange} required />
+            <label className="form__label" htmlFor="user-email">E-mail *</label>
+            <input id="user-email" className="form__input" type="email" name="email" value={form.email} onChange={onChange} required aria-required="true" />
           </div>
 
           <div className="form__group">
-            <label className="form__label">
+            <label className="form__label" htmlFor="user-password">
               {editing ? 'Senha (deixe em branco para manter)' : 'Senha *'}
             </label>
-            <input className="form__input" type="password" name="password" value={form.password} onChange={onChange} required={!editing} minLength={6} />
+            <input id="user-password" className="form__input" type="password" name="password" value={form.password} onChange={onChange} required={!editing} minLength={6} aria-required={!editing} />
           </div>
 
           <div className="form__group">
-            <label className="form__label">Papel *</label>
-            <select className="form__input" name="role" value={form.role} onChange={onChange} required>
+            <label className="form__label" htmlFor="user-role">Papel *</label>
+            <select id="user-role" className="form__input" name="role" value={form.role} onChange={onChange} required aria-required="true">
               {ROLES.map(r => <option key={r} value={r}>{ROLE_LABEL[r]}</option>)}
             </select>
           </div>

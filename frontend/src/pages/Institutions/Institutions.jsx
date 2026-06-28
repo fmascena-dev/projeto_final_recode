@@ -52,11 +52,11 @@ export default function Institutions() {
     i.state,
     <span className={`badge badge--${i.active ? 'success' : 'muted'}`}>{i.active ? 'Ativa' : 'Inativa'}</span>,
     <div className="actions">
-      <Button size="sm" onClick={() => openEdit(i)}>Editar</Button>
-      <Button size="sm" variant={i.active ? 'warning' : 'success'} onClick={() => onToggle(i.id)}>
+      <Button size="sm" onClick={() => openEdit(i)} aria-label={`Editar instituição ${i.name}`}>Editar</Button>
+      <Button size="sm" variant={i.active ? 'warning' : 'success'} onClick={() => onToggle(i.id)} aria-label={`${i.active ? 'Desativar' : 'Ativar'} instituição ${i.name}`}>
         {i.active ? 'Desativar' : 'Ativar'}
       </Button>
-      <Button size="sm" variant="danger" onClick={() => onDelete(i.id)}>Excluir</Button>
+      <Button size="sm" variant="danger" onClick={() => onDelete(i.id)} aria-label={`Excluir instituição ${i.name}`}>Excluir</Button>
     </div>,
   ]);
 
@@ -70,45 +70,46 @@ export default function Institutions() {
         <Button onClick={openCreate}>+ Nova Instituição</Button>
       </div>
 
-      {error && <div className="alert alert--danger">{error}</div>}
-      {loading ? <div className="loading">Carregando...</div>
-               : <Table columns={columns} rows={rows} emptyMessage="Nenhuma instituição cadastrada." />}
+      {error && <div className="alert alert--danger" role="alert">{error}</div>}
+      {loading
+        ? <div className="loading" aria-live="polite" aria-busy="true">Carregando...</div>
+        : <Table columns={columns} rows={rows} emptyMessage="Nenhuma instituição cadastrada." ariaLabel="Lista de instituições" />}
 
       <Modal isOpen={modalOpen} onClose={close} title={editing ? 'Editar Instituição' : 'Nova Instituição'}>
-        <form className="form" onSubmit={onSubmit}>
-          {formError && <div className="alert alert--danger">{formError}</div>}
+        <form className="form" onSubmit={onSubmit} noValidate>
+          {formError && <div className="alert alert--danger" role="alert">{formError}</div>}
 
           <div className="form__group">
-            <label className="form__label">Nome *</label>
-            <input className="form__input" name="name" value={form.name} onChange={onChange} required />
+            <label className="form__label" htmlFor="inst-name">Nome *</label>
+            <input id="inst-name" className="form__input" name="name" value={form.name} onChange={onChange} required aria-required="true" />
           </div>
 
           <div className="form__group">
-            <label className="form__label">Tipo *</label>
-            <select className="form__input" name="type" value={form.type} onChange={onChange} required>
+            <label className="form__label" htmlFor="inst-type">Tipo *</label>
+            <select id="inst-type" className="form__input" name="type" value={form.type} onChange={onChange} required aria-required="true">
               {TYPES.map(t => <option key={t} value={t}>{TYPE_LABEL[t]}</option>)}
             </select>
           </div>
 
           <div className="form__group">
-            <label className="form__label">Endereço *</label>
-            <input className="form__input" name="address" value={form.address} onChange={onChange} required />
+            <label className="form__label" htmlFor="inst-address">Endereço *</label>
+            <input id="inst-address" className="form__input" name="address" value={form.address} onChange={onChange} required aria-required="true" />
           </div>
 
           <div className="form__row">
             <div className="form__group">
-              <label className="form__label">Cidade *</label>
-              <input className="form__input" name="city" value={form.city} onChange={onChange} required />
+              <label className="form__label" htmlFor="inst-city">Cidade *</label>
+              <input id="inst-city" className="form__input" name="city" value={form.city} onChange={onChange} required aria-required="true" />
             </div>
             <div className="form__group">
-              <label className="form__label">Estado (UF) *</label>
-              <input className="form__input" name="state" value={form.state} onChange={onChange} required maxLength={2} style={{ textTransform: 'uppercase' }} />
+              <label className="form__label" htmlFor="inst-state">Estado (UF) *</label>
+              <input id="inst-state" className="form__input" name="state" value={form.state} onChange={onChange} required maxLength={2} style={{ textTransform: 'uppercase' }} aria-required="true" />
             </div>
           </div>
 
           <div className="form__group">
-            <label className="form__label">Site (opcional)</label>
-            <input className="form__input" type="url" name="website" value={form.website} onChange={onChange} placeholder="https://..." />
+            <label className="form__label" htmlFor="inst-website">Site (opcional)</label>
+            <input id="inst-website" className="form__input" type="url" name="website" value={form.website} onChange={onChange} placeholder="https://..." />
           </div>
 
           <div className="form__actions">

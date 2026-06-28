@@ -78,16 +78,16 @@ export default function Enrollments() {
     e.studentName,
     e.courseTitle,
     <span className={`badge badge--${STATUS_BADGE[e.status] || 'muted'}`}>{STATUS_LABEL[e.status] || e.status}</span>,
-    <div className="progress-bar">
+    <div className="progress-bar" role="progressbar" aria-valuenow={e.progress} aria-valuemin={0} aria-valuemax={100} aria-label={`Progresso: ${e.progress}%`}>
       <div className="progress-bar__track">
         <div className="progress-bar__fill" style={{ width: `${e.progress}%` }} />
       </div>
-      <span className="progress-bar__label">{e.progress}%</span>
+      <span className="progress-bar__label" aria-hidden="true">{e.progress}%</span>
     </div>,
     new Date(e.enrolledAt).toLocaleDateString('pt-BR'),
     <div className="actions">
-      <Button size="sm" onClick={() => openEdit(e)}>Editar</Button>
-      <Button size="sm" variant="danger" onClick={() => onDelete(e.id)}>Excluir</Button>
+      <Button size="sm" onClick={() => openEdit(e)} aria-label={`Editar matrícula de ${e.studentName}`}>Editar</Button>
+      <Button size="sm" variant="danger" onClick={() => onDelete(e.id)} aria-label={`Excluir matrícula de ${e.studentName}`}>Excluir</Button>
     </div>,
   ]);
 
@@ -101,26 +101,26 @@ export default function Enrollments() {
         <Button onClick={openCreate}>+ Nova Matrícula</Button>
       </div>
 
-      {error && <div className="alert alert--danger">{error}</div>}
-      {loading ? <div className="loading">Carregando...</div>
-               : <Table columns={columns} rows={rows} emptyMessage="Nenhuma matrícula registrada." />}
+      {error && <div className="alert alert--danger" role="alert">{error}</div>}
+      {loading
+        ? <div className="loading" aria-live="polite" aria-busy="true">Carregando...</div>
+        : <Table columns={columns} rows={rows} emptyMessage="Nenhuma matrícula registrada." ariaLabel="Lista de matrículas" />}
 
-      {/* Modal criar */}
       <Modal isOpen={createOpen} onClose={closeCreate} title="Nova Matrícula">
-        <form className="form" onSubmit={onCreateSubmit}>
-          {formError && <div className="alert alert--danger">{formError}</div>}
+        <form className="form" onSubmit={onCreateSubmit} noValidate>
+          {formError && <div className="alert alert--danger" role="alert">{formError}</div>}
 
           <div className="form__group">
-            <label className="form__label">Aluno *</label>
-            <select className="form__input" name="studentId" value={createForm.studentId} onChange={onCreateChange} required>
+            <label className="form__label" htmlFor="enroll-student">Aluno *</label>
+            <select id="enroll-student" className="form__input" name="studentId" value={createForm.studentId} onChange={onCreateChange} required aria-required="true">
               <option value="">— Selecione o aluno —</option>
               {students.map(s => <option key={s.id} value={s.id}>{s.name} ({s.email})</option>)}
             </select>
           </div>
 
           <div className="form__group">
-            <label className="form__label">Curso *</label>
-            <select className="form__input" name="courseId" value={createForm.courseId} onChange={onCreateChange} required>
+            <label className="form__label" htmlFor="enroll-course">Curso *</label>
+            <select id="enroll-course" className="form__input" name="courseId" value={createForm.courseId} onChange={onCreateChange} required aria-required="true">
               <option value="">— Selecione o curso —</option>
               {courses.filter(c => c.active).map(c => <option key={c.id} value={c.id}>{c.title}</option>)}
             </select>
@@ -133,21 +133,21 @@ export default function Enrollments() {
         </form>
       </Modal>
 
-      {/* Modal editar */}
       <Modal isOpen={editOpen} onClose={closeEdit} title="Editar Matrícula">
-        <form className="form" onSubmit={onEditSubmit}>
-          {formError && <div className="alert alert--danger">{formError}</div>}
+        <form className="form" onSubmit={onEditSubmit} noValidate>
+          {formError && <div className="alert alert--danger" role="alert">{formError}</div>}
 
           <div className="form__group">
-            <label className="form__label">Status</label>
-            <select className="form__input" name="status" value={editForm.status} onChange={onEditChange}>
+            <label className="form__label" htmlFor="enroll-status">Status</label>
+            <select id="enroll-status" className="form__input" name="status" value={editForm.status} onChange={onEditChange}>
               {STATUSES.map(s => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
             </select>
           </div>
 
           <div className="form__group">
-            <label className="form__label">Progresso: {editForm.progress}%</label>
+            <label className="form__label" htmlFor="enroll-progress">Progresso: {editForm.progress}%</label>
             <input
+              id="enroll-progress"
               className="form__input"
               type="range"
               name="progress"
@@ -155,6 +155,9 @@ export default function Enrollments() {
               max={100}
               value={editForm.progress}
               onChange={onEditChange}
+              aria-valuenow={editForm.progress}
+              aria-valuemin={0}
+              aria-valuemax={100}
             />
           </div>
 

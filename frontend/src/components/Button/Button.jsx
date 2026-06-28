@@ -8,6 +8,7 @@ export default function Button({
   disabled = false,
   onClick,
   className = '',
+  'aria-label': ariaLabel,
 }) {
   return (
     <button
@@ -15,6 +16,8 @@ export default function Button({
       disabled={disabled}
       onClick={onClick}
       className={`btn btn--${variant} btn--${size} ${className}`}
+      aria-label={ariaLabel}
+      aria-disabled={disabled || undefined}
     >
       {children}
     </button>

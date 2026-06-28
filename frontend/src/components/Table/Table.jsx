@@ -1,13 +1,13 @@
 import './Table.css';
 
-export default function Table({ columns, rows, emptyMessage = 'Nenhum registro encontrado.' }) {
+export default function Table({ columns, rows, emptyMessage = 'Nenhum registro encontrado.', ariaLabel }) {
   return (
-    <div className="table-wrapper">
+    <div className="table-wrapper" role="region" aria-label={ariaLabel}>
       <table className="table">
         <thead>
           <tr>
             {columns.map((col) => (
-              <th key={col} className="table__th">{col}</th>
+              <th key={col} className="table__th" scope="col">{col}</th>
             ))}
           </tr>
         </thead>

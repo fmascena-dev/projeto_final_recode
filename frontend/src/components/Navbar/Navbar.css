@@ -83,6 +83,22 @@
 
 .navbar__theme:hover { background: rgba(255,255,255,.22); }
 
+/* Foco visível sobre fundo escuro da navbar */
+.navbar__brand:focus-visible,
+.navbar__link:focus-visible,
+.navbar__theme:focus-visible,
+.navbar__hamburger:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+[data-theme="dark"] .navbar__brand:focus-visible,
+[data-theme="dark"] .navbar__link:focus-visible,
+[data-theme="dark"] .navbar__theme:focus-visible,
+[data-theme="dark"] .navbar__hamburger:focus-visible {
+  outline-color: var(--accent);
+}
+
 .navbar__hamburger {
   display: none;
   flex-direction: column;

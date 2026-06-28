@@ -7,15 +7,18 @@ import Users from "./pages/Users/Users";
 import Institutions from "./pages/Institutions/Institutions";
 import Courses from "./pages/Courses/Courses";
 import Enrollments from "./pages/Enrollments/Enrollments";
-import "./App.css";
 
 export default function App() {
   return (
     <ThemeProvider>
       <BrowserRouter>
+        <a href="#main-content" className="skip-link">
+          Pular para o conteúdo principal
+        </a>
+
         <div className="app">
           <Navbar />
-          <main className="main">
+          <main id="main-content" className="main" tabIndex={-1}>
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/usuarios" element={<Users />} />

@@ -88,11 +88,11 @@ export default function Courses() {
     c.institutionName || '—',
     <span className={`badge badge--${c.active ? 'success' : 'muted'}`}>{c.active ? 'Ativo' : 'Inativo'}</span>,
     <div className="actions">
-      <Button size="sm" onClick={() => openEdit(c)}>Editar</Button>
-      <Button size="sm" variant={c.active ? 'warning' : 'success'} onClick={() => onToggle(c.id)}>
+      <Button size="sm" onClick={() => openEdit(c)} aria-label={`Editar curso ${c.title}`}>Editar</Button>
+      <Button size="sm" variant={c.active ? 'warning' : 'success'} onClick={() => onToggle(c.id)} aria-label={`${c.active ? 'Desativar' : 'Ativar'} curso ${c.title}`}>
         {c.active ? 'Desativar' : 'Ativar'}
       </Button>
-      <Button size="sm" variant="danger" onClick={() => onDelete(c.id)}>Excluir</Button>
+      <Button size="sm" variant="danger" onClick={() => onDelete(c.id)} aria-label={`Excluir curso ${c.title}`}>Excluir</Button>
     </div>,
   ]);
 
@@ -106,34 +106,35 @@ export default function Courses() {
         <Button onClick={openCreate}>+ Novo Curso</Button>
       </div>
 
-      {error && <div className="alert alert--danger">{error}</div>}
-      {loading ? <div className="loading">Carregando...</div>
-               : <Table columns={columns} rows={rows} emptyMessage="Nenhum curso cadastrado." />}
+      {error && <div className="alert alert--danger" role="alert">{error}</div>}
+      {loading
+        ? <div className="loading" aria-live="polite" aria-busy="true">Carregando...</div>
+        : <Table columns={columns} rows={rows} emptyMessage="Nenhum curso cadastrado." ariaLabel="Lista de cursos" />}
 
       <Modal isOpen={modalOpen} onClose={close} title={editing ? 'Editar Curso' : 'Novo Curso'}>
-        <form className="form" onSubmit={onSubmit}>
-          {formError && <div className="alert alert--danger">{formError}</div>}
+        <form className="form" onSubmit={onSubmit} noValidate>
+          {formError && <div className="alert alert--danger" role="alert">{formError}</div>}
 
           <div className="form__group">
-            <label className="form__label">Título *</label>
-            <input className="form__input" name="title" value={form.title} onChange={onChange} required />
+            <label className="form__label" htmlFor="course-title">Título *</label>
+            <input id="course-title" className="form__input" name="title" value={form.title} onChange={onChange} required aria-required="true" />
           </div>
 
           <div className="form__group">
-            <label className="form__label">Descrição</label>
-            <textarea className="form__input" name="description" value={form.description} onChange={onChange} />
+            <label className="form__label" htmlFor="course-description">Descrição</label>
+            <textarea id="course-description" className="form__input" name="description" value={form.description} onChange={onChange} />
           </div>
 
           <div className="form__row">
             <div className="form__group">
-              <label className="form__label">Categoria *</label>
-              <select className="form__input" name="category" value={form.category} onChange={onChange} required>
+              <label className="form__label" htmlFor="course-category">Categoria *</label>
+              <select id="course-category" className="form__input" name="category" value={form.category} onChange={onChange} required aria-required="true">
                 {CATEGORIES.map(c => <option key={c} value={c}>{CATEGORY_LABEL[c]}</option>)}
               </select>
             </div>
             <div className="form__group">
-              <label className="form__label">Nível *</label>
-              <select className="form__input" name="level" value={form.level} onChange={onChange} required>
+              <label className="form__label" htmlFor="course-level">Nível *</label>
+              <select id="course-level" className="form__input" name="level" value={form.level} onChange={onChange} required aria-required="true">
                 {LEVELS.map(l => <option key={l} value={l}>{LEVEL_LABEL[l]}</option>)}
               </select>
             </div>
@@ -141,26 +142,26 @@ export default function Courses() {
 
           <div className="form__row">
             <div className="form__group">
-              <label className="form__label">Carga Horária (h) *</label>
-              <input className="form__input" type="number" name="durationHours" value={form.durationHours} onChange={onChange} required min={1} />
+              <label className="form__label" htmlFor="course-duration">Carga Horária (h) *</label>
+              <input id="course-duration" className="form__input" type="number" name="durationHours" value={form.durationHours} onChange={onChange} required min={1} aria-required="true" />
             </div>
             <div className="form__group">
-              <label className="form__label">Máx. de Alunos</label>
-              <input className="form__input" type="number" name="maxStudents" value={form.maxStudents} onChange={onChange} min={1} />
+              <label className="form__label" htmlFor="course-max">Máx. de Alunos</label>
+              <input id="course-max" className="form__input" type="number" name="maxStudents" value={form.maxStudents} onChange={onChange} min={1} />
             </div>
           </div>
 
           <div className="form__group">
-            <label className="form__label">Instituição</label>
-            <select className="form__input" name="institutionId" value={form.institutionId} onChange={onChange}>
+            <label className="form__label" htmlFor="course-institution">Instituição</label>
+            <select id="course-institution" className="form__input" name="institutionId" value={form.institutionId} onChange={onChange}>
               <option value="">— Selecione (opcional) —</option>
               {institutions.map(i => <option key={i.id} value={i.id}>{i.name}</option>)}
             </select>
           </div>
 
           <div className="form__group">
-            <label className="form__label">Instrutor</label>
-            <select className="form__input" name="instructorId" value={form.instructorId} onChange={onChange}>
+            <label className="form__label" htmlFor="course-instructor">Instrutor</label>
+            <select id="course-instructor" className="form__input" name="instructorId" value={form.instructorId} onChange={onChange}>
               <option value="">— Selecione (opcional) —</option>
               {instructors.map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
             </select>

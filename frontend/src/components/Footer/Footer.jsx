@@ -1,11 +1,20 @@
+import { Link } from 'react-router-dom';
 import './Footer.css';
+
+const NAV_LINKS = [
+  { to: '/',             label: 'Início' },
+  { to: '/usuarios',    label: 'Usuários' },
+  { to: '/instituicoes', label: 'Instituições' },
+  { to: '/cursos',      label: 'Cursos' },
+  { to: '/matriculas',  label: 'Matrículas' },
+];
 
 export default function Footer() {
   return (
-    <footer className="footer">
+    <footer className="footer" role="contentinfo">
       <div className="footer__inner">
         <div className="footer__brand">
-          <span className="footer__icon">🎓</span>
+          <span className="footer__icon" aria-hidden="true">🎓</span>
           <div>
             <strong>ODS 4 — Educação de Qualidade</strong>
             <p>Plataforma de gestão educacional alinhada aos Objetivos de Desenvolvimento Sustentável da ONU.</p>
@@ -21,16 +30,16 @@ export default function Footer() {
           </p>
         </div>
 
-        <div className="footer__links">
+        <nav className="footer__links" aria-label="Links de navegação do rodapé">
           <p className="footer__links-title">Navegação</p>
-          <ul>
-            <li><a href="/">Início</a></li>
-            <li><a href="/usuarios">Usuários</a></li>
-            <li><a href="/instituicoes">Instituições</a></li>
-            <li><a href="/cursos">Cursos</a></li>
-            <li><a href="/matriculas">Matrículas</a></li>
+          <ul role="list">
+            {NAV_LINKS.map(({ to, label }) => (
+              <li key={to}>
+                <Link to={to}>{label}</Link>
+              </li>
+            ))}
           </ul>
-        </div>
+        </nav>
       </div>
 
       <div className="footer__bottom">

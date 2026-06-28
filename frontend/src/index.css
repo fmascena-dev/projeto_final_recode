@@ -1,4 +1,5 @@
-:root {
+  :root {
+  --focus-ring: #001124;
   --bg-primary: #ffffff;
   --bg-secondary: #f0f4f8;
   --bg-card: #ffffff;
@@ -31,6 +32,7 @@
 }
 
 [data-theme="dark"] {
+  --focus-ring: #ffffff;
   --bg-primary: #0d1117;
   --bg-secondary: #161b22;
   --bg-card: #1c2333;
@@ -66,6 +68,56 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+*:focus {
+  outline: none;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
+  border-radius: 3px;
+}
+
+.skip-link {
+  position: fixed;
+  top: -100%;
+  left: 1rem;
+  z-index: 9999;
+  padding: 0.6rem 1.2rem;
+  background: var(--accent);
+  color: #fff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  border-radius: var(--radius);
+  text-decoration: none;
+  transition: top 0.15s ease;
+  box-shadow: var(--shadow-md);
+}
+
+.skip-link:focus-visible {
+  top: 1rem;
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+ul[role="list"] {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 html {
@@ -221,13 +273,13 @@ img {
   transition:
     border-color var(--transition),
     box-shadow var(--transition);
-  outline: none;
   width: 100%;
 }
 
-.form__input:focus {
-  border-color: var(--input-focus);
+.form__input:focus-visible {
   box-shadow: 0 0 0 3px var(--accent-light);
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 1px;
 }
 
 textarea.form__input {
