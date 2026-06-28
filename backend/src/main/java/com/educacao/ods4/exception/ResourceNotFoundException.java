@@ -1,0 +1,8 @@
+package com.educacao.ods4.exception;
+
+public class ResourceNotFoundException extends RuntimeException {
+
+    public ResourceNotFoundException(String resource, Long id) {
+        super("%s com ID %d não encontrado(a)".formatted(resource, id));
+    }
+}
