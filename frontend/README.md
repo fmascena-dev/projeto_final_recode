@@ -16,6 +16,7 @@ Interface web da plataforma de gestão educacional alinhada ao **ODS 4 da ONU (E
 - [Hooks Customizados](#hooks-customizados)
 - [Módulos de API](#módulos-de-api)
 - [Temas (Light / Dark)](#temas-light--dark)
+- [Acessibilidade](#acessibilidade)
 - [Build para Produção](#build-para-produção)
 - [Variáveis de Ambiente](#variáveis-de-ambiente)
 
@@ -261,6 +262,98 @@ O tema é gerenciado pelo `ThemeContext` e persiste no `localStorage` com a chav
 | `--color-text` | `#e2e8f0` |
 
 O atributo `data-theme="dark"` é aplicado ao `<html>` para ativar as variáveis do modo escuro.
+
+---
+
+## Acessibilidade
+
+A plataforma foi desenvolvida com foco em acessibilidade visual e por teclado, garantindo que usuários com deficiências visuais ou motoras possam navegar e utilizar todas as funcionalidades.
+
+### Navegação por Teclado
+
+| Tecla | Ação |
+| --- | --- |
+| `Tab` | Avança para o próximo elemento focável |
+| `Shift + Tab` | Volta para o elemento anterior |
+| `Enter` / `Space` | Ativa botões e links |
+| `Escape` | Fecha modais abertos |
+
+A tecla `Tab` percorre **todos os elementos interativos e de conteúdo** em ordem visual:
+
+- Navbar (brand → links → botão de tema)
+- Conteúdo principal da página (títulos, textos, cards, listas)
+- Botões de ação
+- Links do footer
+
+### Skip Link
+
+Ao pressionar `Tab` pela primeira vez em qualquer página, um link **"Pular para o conteúdo principal"** aparece no topo da tela. Ao ativá-lo, o foco pula diretamente para o `<main>`, ignorando a Navbar — essencial para usuários que navegam exclusivamente por teclado.
+
+### Indicador de Foco Visual
+
+Todos os elementos focáveis exibem um contorno de **2px com offset de 1px** ao receberem foco via teclado:
+
+- Fundo claro: `outline: 2px solid #001124`
+- Fundo escuro: `outline: 2px solid #ffffff`
+- Botões sobre hero/CTA (fundo azul): `outline: 2px solid #ffffff`
+
+O outline **não aparece ao clicar** — apenas ao navegar via teclado (`:focus-visible`), evitando poluição visual para usuários de mouse.
+
+### Semântica e Leitores de Tela
+
+| Técnica | Aplicação |
+| --- | --- |
+| `aria-label` | Botões de ação com contexto ("Editar usuário João Silva") |
+| `aria-labelledby` | Sections apontam para seus `<h2>` pelo `id` |
+| `aria-required` | Campos obrigatórios nos formulários |
+| `aria-live="polite"` | Estado de carregamento anunciado automaticamente |
+| `aria-busy="true"` | Indica carregamento em progresso |
+| `role="alert"` | Mensagens de erro anunciadas imediatamente |
+| `role="dialog"` + `aria-modal` | Modal identificado corretamente por leitores de tela |
+| `role="list"` | Listas de conteúdo com semântica explícita |
+| `aria-hidden="true"` | Emojis decorativos ignorados pelo leitor de tela |
+| `scope="col"` | Cabeçalhos de tabela identificados corretamente |
+| `htmlFor` / `id` | Todos os `<label>` vinculados ao `<input>` correspondente |
+
+### Estrutura Semântica da Página Home
+
+A página inicial possui hierarquia de títulos e landmarks completos:
+
+```html
+<nav aria-label="Navegação principal">
+<main id="main-content">
+  <section aria-labelledby="hero-title">      → H1
+  <section aria-labelledby="stats-title">     → H2 + Cards com aria-label
+  <section aria-labelledby="problem-title">   → H2 + Lista de problemas
+  <section aria-labelledby="ods-title">       → H2 + Pilares como lista
+  <section aria-labelledby="audience-title">  → H2 + Cards como <article>
+  <section aria-labelledby="impact-title">    → H2 + Itens com H3
+  <section aria-labelledby="cta-title">       → H2 + Botões de ação
+<footer role="contentinfo">
+```
+
+### Modal com Focus Trap
+
+Ao abrir um modal:
+
+1. O foco vai automaticamente para o primeiro campo do formulário
+2. `Tab` e `Shift+Tab` circulam **apenas dentro do modal** — o foco não escapa para o conteúdo atrás
+3. `Escape` fecha o modal
+4. Ao fechar, o foco retorna ao botão que abriu o modal
+
+### Classe Utilitária `.sr-only`
+
+Conteúdo visualmente oculto mas lido por leitores de tela:
+
+```css
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+```
 
 ---
 
