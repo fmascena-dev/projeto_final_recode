@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import * as api from '../api/coursesApi';
+import { minDelay } from '../utils/minDelay';
 
 export function useCourses() {
   const [courses, setCourses] = useState([]);
@@ -10,7 +11,7 @@ export function useCourses() {
     setLoading(true);
     setError(null);
     try {
-      setCourses(await api.getAll());
+      setCourses(await minDelay(api.getAll()));
     } catch {
       setError('Não foi possível carregar os cursos. Verifique se o backend está rodando.');
     } finally {

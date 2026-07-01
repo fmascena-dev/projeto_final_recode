@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import * as api from '../api/usersApi';
+import { minDelay } from '../utils/minDelay';
 
 export function useUsers() {
   const [users, setUsers]     = useState([]);
@@ -10,7 +11,7 @@ export function useUsers() {
     setLoading(true);
     setError(null);
     try {
-      setUsers(await api.getAll());
+      setUsers(await minDelay(api.getAll()));
     } catch {
       setError('Não foi possível carregar os usuários. Verifique se o backend está rodando.');
     } finally {

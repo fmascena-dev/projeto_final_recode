@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import * as api from '../api/institutionsApi';
+import { minDelay } from '../utils/minDelay';
 
 export function useInstitutions() {
   const [institutions, setInstitutions] = useState([]);
@@ -10,7 +11,7 @@ export function useInstitutions() {
     setLoading(true);
     setError(null);
     try {
-      setInstitutions(await api.getAll());
+      setInstitutions(await minDelay(api.getAll()));
     } catch {
       setError('Não foi possível carregar as instituições. Verifique se o backend está rodando.');
     } finally {

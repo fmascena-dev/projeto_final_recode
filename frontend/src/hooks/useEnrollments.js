@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import * as api from '../api/enrollmentsApi';
+import { minDelay } from '../utils/minDelay';
 
 export function useEnrollments() {
   const [enrollments, setEnrollments] = useState([]);
@@ -10,7 +11,7 @@ export function useEnrollments() {
     setLoading(true);
     setError(null);
     try {
-      setEnrollments(await api.getAll());
+      setEnrollments(await minDelay(api.getAll()));
     } catch {
       setError('Não foi possível carregar as matrículas. Verifique se o backend está rodando.');
     } finally {
