@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { GraduationCap, Globe } from 'lucide-react';
 import './Footer.css';
 
 const NAV_LINKS = [
@@ -12,18 +13,26 @@ const NAV_LINKS = [
 export default function Footer() {
   return (
     <footer className="footer" role="contentinfo">
-      <div className="footer__inner">
+      <div className="footer__inner container">
+
         <div className="footer__brand">
-          <span className="footer__icon" aria-hidden="true">🎓</span>
+          <div className="footer__brand-logo" aria-hidden="true">
+            <GraduationCap size={20} strokeWidth={2.5} />
+          </div>
           <div>
-            <strong>ODS 4 — Educação de Qualidade</strong>
-            <p>Plataforma de gestão educacional alinhada aos Objetivos de Desenvolvimento Sustentável da ONU.</p>
+            <strong className="footer__brand-name">ODS<span>4</span></strong>
+            <p className="footer__brand-desc">
+              Plataforma de gestão educacional alinhada aos Objetivos de Desenvolvimento Sustentável da ONU.
+            </p>
           </div>
         </div>
 
         <div className="footer__ods">
-          <p className="footer__ods-label">Objetivo alinhado</p>
-          <p className="footer__ods-title">ODS 4 — Educação de Qualidade</p>
+          <div className="footer__ods-badge" aria-label="Objetivo de Desenvolvimento Sustentável número 4">
+            <Globe size={12} aria-hidden="true" />
+            ODS 4
+          </div>
+          <p className="footer__ods-title">Educação de Qualidade</p>
           <p className="footer__ods-desc">
             Garantir educação inclusiva, equitativa e de qualidade, e promover oportunidades de
             aprendizagem ao longo da vida para todos.
@@ -43,7 +52,9 @@ export default function Footer() {
       </div>
 
       <div className="footer__bottom">
-        <p>© {new Date().getFullYear()} ODS 4 — Educação de Qualidade. Projeto Final — ReCode Pro.</p>
+        <div className="container">
+          <p>© {new Date().getFullYear()} ODS 4 — Educação de Qualidade · Projeto Final ReCode Pro</p>
+        </div>
       </div>
     </footer>
   );
